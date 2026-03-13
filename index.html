@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZenCompare — Smart Product Comparison</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0a0a0f;--surface:#12121a;--card:#1a1a26;--border:#2a2a3d;--accent:#6c63ff;--accent2:#ff6584;--gold:#f5c842;--green:#2ecc71;--text:#e8e8f0;--muted:#7070a0;--radius:14px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(108,99,255,.4)}50%{box-shadow:0 0 0 10px rgba(108,99,255,0)}}
+.fade-up{animation:fadeUp .5s ease both;}.fade-up-1{animation-delay:.1s;}.fade-up-2{animation-delay:.2s;}
+.screen{display:none;align-items:center;justify-content:center;min-height:100vh;
+  background:radial-gradient(ellipse at 30% 20%,rgba(108,99,255,.18) 0%,transparent 60%),
+             radial-gradient(ellipse at 80% 80%,rgba(255,101,132,.12) 0%,transparent 55%),var(--bg);}
+.screen.active{display:flex;}
+.auth-box{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:46px 44px;width:440px;max-width:95vw;animation:fadeUp .5s ease both;}
+.logo{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:16px;text-align:center;}
+.logo .ico{width:64px;height:64px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 8px 24px rgba(108,99,255,.35);}
+.logo h1{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;letter-spacing:-.5px;}
+.logo span{color:var(--accent);}
+.sub{color:var(--muted);font-size:.88rem;margin-bottom:26px;text-align:center;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+.field input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;transition:border-color .2s;}
+.field input:focus{outline:none;border-color:var(--accent);}
+.pw{position:relative;}
+.pw input{padding-right:54px;}
+.eye-btn{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);font-size:.78rem;cursor:pointer;font-family:'DM Sans',sans-serif;padding:0;}
+.eye-btn:hover{color:var(--text);}
+.btn-primary{width:100%;padding:13px;background:linear-gradient(135deg,var(--accent),#8a84ff);border:none;border-radius:10px;color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:opacity .2s,transform .15s;margin-top:4px;}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px);}
+.foot{text-align:center;margin-top:18px;font-size:.85rem;color:var(--muted);}
+.foot a{color:var(--accent);cursor:pointer;}
+.foot a:hover{text-decoration:underline;}
+.emsg{display:none;color:var(--accent2);font-size:.82rem;margin-top:10px;padding:9px 12px;background:rgba(255,101,132,.08);border:1px solid rgba(255,101,132,.2);border-radius:8px;}
+.gmsg{display:none;color:var(--green);font-size:.82rem;margin-top:10px;padding:9px 12px;background:rgba(46,204,113,.08);border:1px solid rgba(46,204,113,.2);border-radius:8px;}
+.sbar{height:4px;border-radius:2px;margin-top:6px;background:var(--border);transition:all .3s;}
+.sbar.w{background:#e74c3c;width:30%;}
+.sbar.m{background:#f39c12;width:65%;}
+.sbar.s{background:var(--green);width:100%;}
+#appScreen{display:none;}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(10,10,15,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:64px;}
+.tb-brand{display:flex;align-items:center;gap:10px;}
+.tb-brand .ico{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.tb-brand h2{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;}
+.tb-brand span{color:var(--accent);}
+.tb-right{display:flex;align-items:center;gap:16px;}
+.u-badge{display:flex;align-items:center;gap:8px;}
+.u-av{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;}
+.btn-sm{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:.85rem;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.btn-sm:hover{border-color:var(--accent);color:var(--text);}
+.main{max-width:1400px;margin:0 auto;padding:32px 24px;}
+.sec-title{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:8px;}
+.sec-sub{color:var(--muted);font-size:.9rem;margin-bottom:28px;}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;}
+.cat-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:22px 16px;text-align:center;cursor:pointer;transition:all .25s;}
+.cat-card:hover,.cat-card.on{border-color:var(--accent);background:rgba(108,99,255,.08);transform:translateY(-2px);}
+.cat-card.on{box-shadow:0 0 0 1px var(--accent);}
+.cat-ico{font-size:2rem;margin-bottom:8px;display:block;}
+.cat-nm{font-size:.88rem;font-weight:500;}
+.brand-sec{margin-top:32px;}
+.brand-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;}
+.b-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:18px;cursor:pointer;transition:all .25s;position:relative;}
+.b-card:hover{border-color:var(--accent);}
+.b-card.sel{border-color:var(--accent);background:rgba(108,99,255,.1);}
+.b-card .ck{position:absolute;top:10px;right:10px;width:22px;height:22px;background:var(--accent);border-radius:50%;display:none;align-items:center;justify-content:center;font-size:12px;}
+.b-card.sel .ck{display:flex;}
+.b-ico{font-size:1.6rem;margin-bottom:8px;}
+.b-nm{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;}
+.b-model{font-size:.8rem;color:var(--muted);margin-top:2px;}
+.b-price{font-size:.95rem;font-weight:600;color:var(--accent);margin-top:8px;}
+.sel-cnt{display:inline-flex;align-items:center;gap:6px;background:rgba(108,99,255,.15);border:1px solid rgba(108,99,255,.3);border-radius:20px;padding:6px 14px;font-size:.85rem;margin-bottom:16px;}
+.cmp-bar{position:sticky;bottom:20px;display:flex;justify-content:center;pointer-events:none;z-index:50;}
+.cmp-btn{pointer-events:all;padding:14px 36px;background:linear-gradient(135deg,var(--accent),#8a84ff);border:none;border-radius:50px;color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 8px 32px rgba(108,99,255,.5);transition:all .25s;animation:pulse 2s infinite;}
+.cmp-btn:hover{transform:translateY(-2px) scale(1.03);}
+.cmp-btn:disabled{opacity:.4;cursor:not-allowed;animation:none;}
+.cmp-sec{margin-top:40px;}
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;}
+thead th{background:var(--card);padding:16px 20px;text-align:left;font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+thead th:first-child{width:170px;}
+tbody tr{border-bottom:1px solid rgba(42,42,61,.6);}
+tbody tr:last-child{border-bottom:none;}
+tbody td{padding:14px 20px;font-size:.92rem;vertical-align:middle;}
+tbody td:first-child{color:var(--muted);font-size:.82rem;font-weight:500;text-transform:uppercase;letter-spacing:.4px;}
+tbody tr:hover td{background:rgba(108,99,255,.04);}
+.b-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(245,200,66,.15);border:1px solid rgba(245,200,66,.3);color:var(--gold);border-radius:20px;padding:3px 10px;font-size:.75rem;font-weight:600;}
+.l-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.3);color:var(--green);border-radius:20px;padding:3px 10px;font-size:.75rem;font-weight:600;}
+.diff{background:rgba(255,101,132,.06);}
+.stars{color:var(--gold);letter-spacing:1px;}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px;}
+@media(max-width:768px){.charts-row{grid-template-columns:1fr;}}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;}
+.chart-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:18px;}
+.chart-wrap{position:relative;height:280px;}
+.rat-sec{margin-top:32px;}
+.rat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:16px;}
+.rat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+.rat-brand{font-family:'Syne',sans-serif;font-weight:700;margin-bottom:10px;font-size:.95rem;}
+.avg-sc{font-size:2.2rem;font-weight:800;color:var(--accent);line-height:1;}
+.avg-lb{font-size:.8rem;color:var(--muted);margin-bottom:10px;}
+.rev-list{margin-top:12px;}
+.rev-item{border-top:1px solid var(--border);padding-top:8px;margin-top:8px;font-size:.82rem;}
+.rev-stars{color:var(--gold);font-size:.8rem;}
+.rev-text{color:var(--muted);margin-top:2px;}
+.add-rev{margin-top:10px;width:100%;padding:8px;background:transparent;border:1px dashed var(--border);border-radius:8px;color:var(--muted);cursor:pointer;font-size:.82rem;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.add-rev:hover{border-color:var(--accent);color:var(--accent);}
+.add-rev.rated-done{border-color:var(--green);color:var(--green);cursor:default;opacity:.75;}
+.add-rev.rated-done:hover{border-color:var(--green);color:var(--green);}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;}
+.modal-ov.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;width:420px;max-width:94vw;animation:fadeUp .3s ease;}
+.modal h3{font-family:'Syne',sans-serif;font-size:1.1rem;margin-bottom:20px;}
+.star-picker{display:flex;gap:8px;margin-bottom:16px;}
+.star-btn{font-size:1.8rem;cursor:pointer;transition:transform .15s;color:#444;}
+.star-btn.lit{color:var(--gold);}
+.star-btn:hover{transform:scale(1.2);}
+.modal textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.9rem;resize:vertical;min-height:90px;}
+.modal-acts{display:flex;gap:10px;margin-top:16px;}
+.btn-cancel{flex:1;padding:11px;background:transparent;border:1px solid var(--border);border-radius:9px;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;}
+.btn-ok{flex:2;padding:11px;background:var(--accent);border:none;border-radius:9px;color:#fff;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.acts-bar{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;}
+.act-btn{display:flex;align-items:center;gap:8px;padding:11px 22px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:.88rem;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.act-btn:hover{border-color:var(--accent);color:var(--accent);}
+.act-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.act-btn.primary:hover{opacity:.9;}
+.toast{position:fixed;bottom:30px;right:30px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 22px;font-size:.9rem;z-index:300;display:none;animation:fadeUp .3s ease;box-shadow:0 8px 32px rgba(0,0,0,.5);}
+.toast.show{display:block;}
+.frow{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;align-items:center;}
+.frow label{color:var(--muted);font-size:.85rem;}
+.fsel{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:.85rem;font-family:'DM Sans',sans-serif;cursor:pointer;}
+.hl-row{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);cursor:pointer;}
+.tog{width:36px;height:20px;background:var(--border);border-radius:10px;position:relative;transition:background .2s;}
+.tog.on{background:var(--accent);}
+.tog::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .2s;}
+.tog.on::after{left:18px;}
+.one-info{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:32px;text-align:center;margin-top:32px;}
+.one-info .big{font-size:3rem;margin-bottom:12px;}
+.one-info p{color:var(--muted);}
+/* FEATURE PICKER */
+.feat-sec{margin-top:32px;padding-top:32px;border-top:1px solid var(--border);}
+.feat-grid{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 20px;}
+.feat-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;background:var(--card);border:2px solid var(--border);border-radius:50px;cursor:pointer;transition:all .2s;user-select:none;font-size:.88rem;color:var(--muted);}
+.feat-chip:hover{border-color:var(--accent);color:var(--text);}
+.feat-chip.on{border-color:var(--accent);background:rgba(108,99,255,.12);color:var(--text);}
+.feat-chip .chip-ico{font-size:1rem;}
+.feat-chip .chip-chk{width:16px;height:16px;border-radius:4px;border:2px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:9px;transition:all .2s;flex-shrink:0;opacity:.5;}
+.feat-chip.on .chip-chk{background:var(--accent);border-color:var(--accent);color:#fff;opacity:1;}
+.feat-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
+.btn-sel-all,.btn-sel-none{padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:.8rem;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.btn-sel-all:hover,.btn-sel-none:hover{border-color:var(--accent);color:var(--accent);}
+.feat-hint{font-size:.8rem;color:var(--muted);margin-left:auto;}
+</style>
+</head>
+<body>
+
+<!-- SIGN IN SCREEN -->
+<div id="loginScreen" class="screen active">
+  <div class="auth-box">
+    <div class="logo"><div class="ico">🔍</div><h1>Zen<span>Compare</span></h1></div>
+    <p class="sub">Sign in to your account to continue</p>
+    <div class="field">
+      <label>Email Address</label>
+      <input type="email" id="liEmail" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <div class="pw">
+        <input type="password" id="liPass" placeholder="Your password" autocomplete="current-password">
+        <button class="eye-btn" id="liEye" type="button">Show</button>
+      </div>
+    </div>
+    <div class="emsg" id="liErr"></div>
+    <button class="btn-primary" id="liBtn">Sign In &#8594;</button>
+    <div class="foot">No account yet? <a id="toReg">Create one free</a></div>
+  </div>
+</div>
+
+<!-- REGISTER SCREEN -->
+<div id="regScreen" class="screen">
+  <div class="auth-box">
+    <div class="logo"><div class="ico">🔍</div><h1>Zen<span>Compare</span></h1></div>
+    <p class="sub">Create your free account in seconds</p>
+    <div class="field">
+      <label>Full Name</label>
+      <input type="text" id="rgName" placeholder="Your full name" autocomplete="name">
+    </div>
+    <div class="field">
+      <label>Email Address</label>
+      <input type="email" id="rgEmail" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <div class="pw">
+        <input type="password" id="rgPass" placeholder="Minimum 6 characters" autocomplete="new-password">
+        <button class="eye-btn" id="rgEye" type="button">Show</button>
+      </div>
+      <div class="sbar" id="sbar"></div>
+    </div>
+    <div class="field">
+      <label>Confirm Password</label>
+      <div class="pw">
+        <input type="password" id="rgPass2" placeholder="Repeat your password" autocomplete="new-password">
+        <button class="eye-btn" id="rgEye2" type="button">Show</button>
+      </div>
+    </div>
+    <div class="emsg" id="rgErr"></div>
+    <div class="gmsg" id="rgOk"></div>
+    <button class="btn-primary" id="rgBtn">Create Account &#8594;</button>
+    <div class="foot">Already have an account? <a id="toLogin">Sign in</a></div>
+  </div>
+</div>
+
+<!-- APP SCREEN -->
+<div id="appScreen">
+  <div class="topbar">
+    <div class="tb-brand"><div class="ico">🔍</div><h2>Zen<span>Compare</span></h2></div>
+    <div class="tb-right">
+      <div class="u-badge">
+        <div class="u-av" id="uAv">?</div>
+        <span id="uName" style="font-size:.88rem"></span>
+      </div>
+      <button class="btn-sm" id="logoutBtn">Sign out</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="fade-up">
+      <div class="sec-title">1 &#183; Choose a Category</div>
+      <div class="sec-sub">Select the product category you want to compare</div>
+      <div class="cat-grid" id="catGrid"></div>
+    </div>
+    <div class="brand-sec" id="brandSec" style="display:none">
+      <div class="fade-up-1">
+        <div class="sec-title">2 &#183; Select Products <span style="color:var(--muted);font-size:1rem;font-weight:400">(2&#8211;4)</span></div>
+        <div class="sec-sub" id="brandSub"></div>
+        <div class="sel-cnt" id="selCnt">0 selected &#8212; pick at least 2</div>
+        <div class="brand-grid" id="brandGrid"></div>
+      </div>
+    </div>
+    <div class="cmp-bar" id="cmpBar" style="display:none">
+      <button class="cmp-btn" id="cmpBtn">&#128200; Compare Products</button>
+    </div>
+
+    <!-- FEATURE SELECTION -->
+    <div class="brand-sec feat-sec" id="featSec" style="display:none">
+      <div class="fade-up-1">
+        <div class="sec-title">3 &#183; Choose Features to Compare</div>
+        <div class="sec-sub">Select the specs you want to see in the comparison table</div>
+        <div class="feat-actions">
+          <button class="btn-sel-all" id="selAllFeats">&#10003; Select All</button>
+          <button class="btn-sel-none" id="selNoFeats">&#215; Clear All</button>
+          <span class="feat-hint" id="featHint">0 features selected</span>
+        </div>
+        <div class="feat-grid" id="featGrid"></div>
+        <div class="cmp-bar" style="position:relative;bottom:0;margin-top:8px;justify-content:flex-start;pointer-events:all;">
+          <button class="cmp-btn" id="goCompareBtn" style="animation:none;font-size:.95rem;padding:12px 28px;" disabled>&#128200; View Comparison</button>
+        </div>
+      </div>
+    </div>
+    <div class="cmp-sec" id="cmpSec" style="display:none">
+      <div class="one-info" id="oneInfo" style="display:none">
+        <div class="big">&#128269;</div>
+        <h3 style="font-family:Syne,sans-serif;margin-bottom:8px">Only one product selected</h3>
+        <p>Select at least 2 products to see the comparison.</p>
+      </div>
+      <div id="multiCmp" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+          <div class="sec-title fade-up">4 &#183; Comparison Results</div>
+          <div class="frow">
+            <label>Sort by:</label>
+            <select class="fsel" id="sortSel">
+              <option value="">Default</option>
+              <option value="pa">Price &#8593;</option>
+              <option value="pd">Price &#8595;</option>
+              <option value="rt">Highest Rating</option>
+            </select>
+            <div class="hl-row" id="hlRow">
+              <div class="tog on" id="hlTog"></div>
+              Highlight differences
+            </div>
+          </div>
+        </div>
+        <div class="tbl-wrap fade-up-1" id="tblWrap"></div>
+        <div class="charts-row fade-up-2">
+          <div class="chart-card">
+            <div class="chart-title">&#128202; Price Comparison</div>
+            <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">&#11088; Average User Rating</div>
+            <div class="chart-wrap"><canvas id="ratingChart"></canvas></div>
+          </div>
+        </div>
+        <div class="rat-sec fade-up">
+          <div class="sec-title" style="font-size:1.2rem;margin-bottom:4px">Customer Ratings</div>
+          <div class="sec-sub">Only ratings you submit here count toward the average</div>
+          <div class="rat-grid" id="ratGrid"></div>
+        </div>
+        <div class="acts-bar fade-up">
+          <button class="act-btn primary" id="dlBtn">&#8595; Download CSV</button>
+          <button class="act-btn" id="shareBtn">&#128279; Copy Link</button>
+          <button class="act-btn" id="printBtn">&#128438; Print</button>
+          <button class="act-btn" id="resetBtn">&#8617; Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REVIEW MODAL -->
+<div class="modal-ov" id="revModal">
+  <div class="modal">
+    <h3>Rate <span id="revBrand" style="color:var(--accent)"></span></h3>
+    <div class="star-picker">
+      <span class="star-btn" data-v="1">&#9733;</span>
+      <span class="star-btn" data-v="2">&#9733;</span>
+      <span class="star-btn" data-v="3">&#9733;</span>
+      <span class="star-btn" data-v="4">&#9733;</span>
+      <span class="star-btn" data-v="5">&#9733;</span>
+    </div>
+    <textarea id="revText" placeholder="Share your experience (optional)..."></textarea>
+    <div class="modal-acts">
+      <button class="btn-cancel" id="revCancel">Cancel</button>
+      <button class="btn-ok" id="revSubmit">Submit Review</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+var CATS=[
+  {id:'smartphones',name:'Smartphones',icon:'📱'},
+  {id:'laptops',name:'Laptops',icon:'💻'},
+  {id:'tvs',name:'Smart TVs',icon:'📺'},
+  {id:'headphones',name:'Headphones',icon:'🎧'},
+  {id:'cameras',name:'Cameras',icon:'📷'},
+  {id:'tablets',name:'Tablets',icon:'📲'}
+];
+
+var PRODS={
+  smartphones:[
+    {id:'ip15',name:'Apple',model:'iPhone 15 Pro',icon:'🍎',price:99999,storage:'256GB',battery:'4422mAh',display:'6.1" OLED',processor:'A17 Pro',camera:'48MP',warranty:'1yr',delivery:'Free, 2d'},
+    {id:'s24',name:'Samsung',model:'Galaxy S24+',icon:'🔵',price:89999,storage:'256GB',battery:'4900mAh',display:'6.7" AMOLED',processor:'Snapdragon 8 Gen 3',camera:'50MP',warranty:'1yr',delivery:'Free, 1d'},
+    {id:'op12',name:'OnePlus',model:'12 Pro',icon:'🔴',price:64999,storage:'256GB',battery:'5400mAh',display:'6.7" AMOLED',processor:'Snapdragon 8 Gen 3',camera:'50MP',warranty:'1yr',delivery:'Free, 3d'},
+    {id:'px8',name:'Google',model:'Pixel 8 Pro',icon:'🟢',price:84999,storage:'256GB',battery:'5050mAh',display:'6.7" LTPO OLED',processor:'Tensor G3',camera:'50MP',warranty:'1yr',delivery:'Free, 2d'}
+  ],
+  laptops:[
+    {id:'mbp',name:'Apple',model:'MacBook Pro 14',icon:'🍎',price:199900,storage:'512GB SSD',battery:'70Wh',display:'14" Liquid Retina XDR',processor:'M3 Pro',camera:'12MP',warranty:'1yr',delivery:'Free, 2d'},
+    {id:'dell',name:'Dell',model:'XPS 15',icon:'💙',price:149900,storage:'512GB SSD',battery:'86Wh',display:'15.6" OLED',processor:'i7-13700H',camera:'720p',warranty:'1yr',delivery:'Free, 3d'},
+    {id:'lg',name:'LG',model:'Gram 16',icon:'⬜',price:119900,storage:'512GB SSD',battery:'80Wh',display:'16" IPS',processor:'i7-1360P',camera:'1080p',warranty:'3yr',delivery:'Free, 4d'},
+    {id:'asus',name:'ASUS',model:'ZenBook 14',icon:'🔵',price:89900,storage:'512GB SSD',battery:'75Wh',display:'14" OLED',processor:'Ryzen 7 7745HX',camera:'1080p',warranty:'1yr',delivery:'Free, 2d'}
+  ],
+  tvs:[
+    {id:'lgtv',name:'LG',model:'C3 OLED 55"',icon:'⬜',price:129999,storage:'N/A',battery:'N/A',display:'55" OLED 4K',processor:'a9 Gen 6',camera:'N/A',warranty:'2yr',delivery:'Rs 499, 5d'},
+    {id:'stv',name:'Samsung',model:'QN90C 55"',icon:'🔵',price:109999,storage:'N/A',battery:'N/A',display:'55" QLED 4K',processor:'NQ4 AI Gen2',camera:'N/A',warranty:'1yr',delivery:'Rs 499, 4d'},
+    {id:'sntv',name:'Sony',model:'X90L 55"',icon:'⚫',price:99999,storage:'N/A',battery:'N/A',display:'55" Full Array LED',processor:'XR',camera:'N/A',warranty:'1yr',delivery:'Rs 499, 6d'},
+    {id:'mitv',name:'Xiaomi',model:'QLED 4K 55"',icon:'🟠',price:59999,storage:'N/A',battery:'N/A',display:'55" QLED 4K',processor:'Quad-core',camera:'N/A',warranty:'1yr',delivery:'Free, 3d'}
+  ],
+  headphones:[
+    {id:'swh',name:'Sony',model:'WH-1000XM5',icon:'⚫',price:29990,storage:'N/A',battery:'30h',display:'N/A',processor:'V1 Chip',camera:'N/A',warranty:'1yr',delivery:'Free, 2d'},
+    {id:'bose',name:'Bose',model:'QC45',icon:'🔵',price:24990,storage:'N/A',battery:'24h',display:'N/A',processor:'Bose ANC',camera:'N/A',warranty:'1yr',delivery:'Free, 1d'},
+    {id:'aap',name:'Apple',model:'AirPods Max',icon:'🍎',price:59900,storage:'N/A',battery:'20h',display:'N/A',processor:'H1 Chip',camera:'N/A',warranty:'1yr',delivery:'Free, 2d'},
+    {id:'jbl',name:'JBL',model:'Live 660NC',icon:'🟠',price:9999,storage:'N/A',battery:'50h',display:'N/A',processor:'JBL ANC',camera:'N/A',warranty:'1yr',delivery:'Free, 3d'}
+  ],
+  cameras:[
+    {id:'sa7',name:'Sony',model:'a7 IV',icon:'⚫',price:249990,storage:'N/A',battery:'580 shots',display:'3" Tilt',processor:'BIONZ XR',camera:'33MP FF',warranty:'1yr',delivery:'Rs 499, 5d'},
+    {id:'canon',name:'Canon',model:'EOS R6 Mark II',icon:'🔴',price:239990,storage:'N/A',battery:'760 shots',display:'3" Vari-angle',processor:'DIGIC X',camera:'24.2MP FF',warranty:'1yr',delivery:'Rs 499, 4d'},
+    {id:'nikon',name:'Nikon',model:'Z6 III',icon:'🟡',price:229990,storage:'N/A',battery:'390 shots',display:'3.2" Tilt',processor:'EXPEED 7',camera:'24.5MP FF',warranty:'1yr',delivery:'Rs 499, 5d'},
+    {id:'fuji',name:'Fujifilm',model:'X-T5',icon:'🟢',price:189990,storage:'N/A',battery:'740 shots',display:'3" Tilt',processor:'X-Processor 5',camera:'40.2MP APS-C',warranty:'1yr',delivery:'Rs 499, 6d'}
+  ],
+  tablets:[
+    {id:'ipad',name:'Apple',model:'iPad Pro 12.9"',icon:'🍎',price:109900,storage:'256GB',battery:'40.88Wh',display:'12.9" Liquid Retina',processor:'M2',camera:'12MP',warranty:'1yr',delivery:'Free, 2d'},
+    {id:'ts9',name:'Samsung',model:'Galaxy Tab S9+',icon:'🔵',price:94999,storage:'256GB',battery:'10090mAh',display:'12.4" Super AMOLED',processor:'Snapdragon 8 Gen 2',camera:'13MP',warranty:'1yr',delivery:'Free, 1d'},
+    {id:'mip',name:'Xiaomi',model:'Pad 6 Pro',icon:'🟠',price:37999,storage:'256GB',battery:'8600mAh',display:'11" LCD',processor:'Snapdragon 870',camera:'50MP',warranty:'1yr',delivery:'Free, 3d'},
+    {id:'rlm',name:'Realme',model:'Pad X',icon:'🟣',price:24999,storage:'128GB',battery:'8340mAh',display:'11" LCD',processor:'Snapdragon 695',camera:'13MP',warranty:'1yr',delivery:'Free, 4d'}
+  ]
+};
+
+var KEYS=['price','storage','battery','display','processor','camera','warranty','delivery','rating'];
+var LBLS={price:'Price',storage:'Storage',battery:'Battery',display:'Display',processor:'Processor',camera:'Camera',warranty:'Warranty',delivery:'Delivery',rating:'User Rating'};
+var FEAT_ICONS={price:'💰',storage:'💾',battery:'🔋',display:'🖥️',processor:'⚙️',camera:'📸',warranty:'🛡️',delivery:'🚚',rating:'⭐'};
+var CC=['rgba(108,99,255,0.8)','rgba(46,204,113,0.8)','rgba(231,76,60,0.8)','rgba(243,156,18,0.8)'];
+var CB=['#6c63ff','#2ecc71','#e74c3c','#f39c12'];
+
+/* STATE */
+var accounts={};
+var me=null, cat=null, sel=[], cmp=[], hlOn=true;
+var selFeats=KEYS.slice(); // all selected by default
+var rTarget=null, rStars=0, revs={}, CI={}, tT;
+
+/* HELPERS */
+function g(id){return document.getElementById(id);}
+function toast(msg){
+  var t=g('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('show');},3000);
+}
+function setE(id,msg){var e=g(id);e.textContent=msg;e.style.display='block';}
+function clrE(id){g(id).style.display='none';}
+function mkStars(n){var r=Math.min(5,Math.max(0,Math.round(+n)));return'★'.repeat(r)+'☆'.repeat(5-r);}
+function killC(id){if(CI[id]){CI[id].destroy();delete CI[id];}}
+function cOpts(){
+  return{
+    plugins:{legend:{labels:{color:'#e8e8f0',font:{family:'DM Sans'}}}},
+    scales:{x:{ticks:{color:'#7070a0'},grid:{color:'rgba(255,255,255,.05)'}},
+            y:{ticks:{color:'#7070a0'},grid:{color:'rgba(255,255,255,.05)'}}}
+  };
+}
+
+/* SCREENS */
+function showScreen(id){
+  ['loginScreen','regScreen'].forEach(function(s){g(s).classList.remove('active');});
+  if(id)g(id).classList.add('active');
+}
+
+/* PASSWORD TOGGLE */
+function eyeToggle(btnId,inpId){
+  g(btnId).addEventListener('click',function(){
+    var i=g(inpId);
+    i.type=(i.type==='password')?'text':'password';
+    this.textContent=(i.type==='text')?'Hide':'Show';
+  });
+}
+eyeToggle('liEye','liPass');
+eyeToggle('rgEye','rgPass');
+eyeToggle('rgEye2','rgPass2');
+
+/* PASSWORD STRENGTH */
+g('rgPass').addEventListener('input',function(){
+  var p=this.value, b=g('sbar');
+  if(!p){b.className='sbar';return;}
+  b.className='sbar '+(p.length>=10&&/[A-Z]/.test(p)&&/[0-9]/.test(p)?'s':p.length>=6?'m':'w');
+});
+
+/* NAV LINKS */
+g('toReg').addEventListener('click',function(){showScreen('regScreen');clrE('rgErr');clrE('rgOk');});
+g('toLogin').addEventListener('click',function(){showScreen('loginScreen');clrE('liErr');});
+
+/* REGISTER */
+function doRegister(){
+  clrE('rgErr');clrE('rgOk');
+  var name=g('rgName').value.trim();
+  var email=g('rgEmail').value.trim().toLowerCase();
+  var pass=g('rgPass').value;
+  var pass2=g('rgPass2').value;
+  if(!name)            return setE('rgErr','Please enter your full name.');
+  if(!email||!email.includes('@')) return setE('rgErr','Please enter a valid email address.');
+  if(pass.length<6)    return setE('rgErr','Password must be at least 6 characters.');
+  if(pass!==pass2)     return setE('rgErr','Passwords do not match.');
+  if(accounts[email])  return setE('rgErr','This email is already registered. Please sign in.');
+  accounts[email]={name:name,pass:pass};
+  var ok=g('rgOk');ok.textContent='Account created! Signing you in...';ok.style.display='block';
+  setTimeout(function(){launch(accounts[email].name,email);},800);
+}
+g('rgBtn').addEventListener('click',doRegister);
+g('rgPass2').addEventListener('keydown',function(e){if(e.key==='Enter')doRegister();});
+
+/* SIGN IN */
+function doSignin(){
+  clrE('liErr');
+  var email=g('liEmail').value.trim().toLowerCase();
+  var pass=g('liPass').value;
+  if(!email)           return setE('liErr','Please enter your email address.');
+  if(!pass)            return setE('liErr','Please enter your password.');
+  if(!accounts[email]) return setE('liErr','No account found with this email. Please create a free account first.');
+  if(accounts[email].pass!==pass) return setE('liErr','Incorrect password. Please try again.');
+  launch(accounts[email].name,email);
+}
+g('liBtn').addEventListener('click',doSignin);
+g('liPass').addEventListener('keydown',function(e){if(e.key==='Enter')doSignin();});
+
+/* LAUNCH APP */
+function launch(name,email){
+  me={name:name,email:email};
+  showScreen(null);
+  g('appScreen').style.display='block';
+  g('uName').textContent=name;
+  g('uAv').textContent=name.charAt(0).toUpperCase();
+  buildCats();
+}
+
+/* LOGOUT */
+g('logoutBtn').addEventListener('click',function(){
+  g('appScreen').style.display='none';
+  me=null;
+  g('liEmail').value='';g('liPass').value='';clrE('liErr');
+  showScreen('loginScreen');
+  resetAll();
+});
+
+/* CATEGORIES */
+function buildCats(){
+  var grid=g('catGrid');grid.innerHTML='';
+  CATS.forEach(function(c){
+    var d=document.createElement('div');
+    d.className='cat-card';
+    d.innerHTML='<span class="cat-ico">'+c.icon+'</span><div class="cat-nm">'+c.name+'</div>';
+    d.addEventListener('click',function(){pickCat(c.id,d);});
+    grid.appendChild(d);
+  });
+}
+
+function pickCat(id,el){
+  cat=id;sel=[];
+  document.querySelectorAll('.cat-card').forEach(function(c){c.classList.remove('on');});
+  el.classList.add('on');
+  g('cmpSec').style.display='none';
+  g('featSec').style.display='none';
+  buildBrands(id);
+}
+
+function buildBrands(cid){
+  var sec=g('brandSec'), grid=g('brandGrid');
+  sec.style.display='block';
+  g('brandSub').textContent='Pick 2 to 4 '+CATS.find(function(c){return c.id===cid;}).name+' products to compare';
+  grid.innerHTML='';
+  PRODS[cid].forEach(function(p){
+    var d=document.createElement('div');
+    d.className='b-card';d.id='bc_'+p.id;
+    d.innerHTML='<div class="ck">&#10003;</div><div class="b-ico">'+p.icon+'</div><div class="b-nm">'+p.name+'</div><div class="b-model">'+p.model+'</div><div class="b-price">&#8377;'+p.price.toLocaleString('en-IN')+'</div>';
+    d.addEventListener('click',function(){togBrand(p.id);});
+    grid.appendChild(d);
+  });
+  updSel();
+  sec.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function togBrand(id){
+  var i=sel.indexOf(id);
+  if(i>-1){sel.splice(i,1);g('bc_'+id).classList.remove('sel');}
+  else{if(sel.length>=4){toast('Maximum 4 products allowed');return;}sel.push(id);g('bc_'+id).classList.add('sel');}
+  updSel();
+}
+
+function updSel(){
+  var n=sel.length;
+  g('selCnt').textContent=n===0?'0 selected — pick at least 2 to compare':n===1?'1 selected — pick 1 more to compare':n+' selected — ready to compare!';
+  // Show "Compare" bar only when 2+ products picked; it now leads to feature selection
+  g('cmpBar').style.display=n>=2?'flex':'none';
+  g('cmpBtn').disabled=n<2;
+  // Hide feature section when selection changes
+  g('featSec').style.display='none';
+  g('cmpSec').style.display='none';
+}
+
+/* COMPARE BTN → show feature picker */
+g('cmpBtn').addEventListener('click',function(){
+  cmp=sel.map(function(id){return PRODS[cat].find(function(p){return p.id===id;});});
+  buildFeatPicker();
+});
+
+/* FEATURE PICKER */
+function buildFeatPicker(){
+  selFeats=KEYS.slice(); // reset to all selected
+  var sec=g('featSec'), grid=g('featGrid');
+  sec.style.display='block';
+  grid.innerHTML='';
+  KEYS.forEach(function(k){
+    var chip=document.createElement('div');
+    chip.className='feat-chip on';
+    chip.dataset.key=k;
+    chip.innerHTML='<span class="chip-ico">'+FEAT_ICONS[k]+'</span><span>'+LBLS[k]+'</span><span class="chip-chk">&#10003;</span>';
+    chip.addEventListener('click',function(){toggleFeat(k,chip);});
+    grid.appendChild(chip);
+  });
+  updFeatHint();
+  sec.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function toggleFeat(key,chip){
+  var i=selFeats.indexOf(key);
+  if(i>-1){
+    selFeats.splice(i,1);
+    chip.classList.remove('on');
+    chip.querySelector('.chip-chk').innerHTML='';
+  } else {
+    selFeats.push(key);
+    chip.classList.add('on');
+    chip.querySelector('.chip-chk').innerHTML='&#10003;';
+  }
+  updFeatHint();
+}
+
+function updFeatHint(){
+  var n=selFeats.length;
+  g('featHint').textContent=n+' feature'+(n!==1?'s':'')+' selected';
+  g('goCompareBtn').disabled=n===0;
+}
+
+g('selAllFeats').addEventListener('click',function(){
+  selFeats=KEYS.slice();
+  document.querySelectorAll('.feat-chip').forEach(function(c){
+    c.classList.add('on');
+    c.querySelector('.chip-chk').innerHTML='&#10003;';
+  });
+  updFeatHint();
+});
+
+g('selNoFeats').addEventListener('click',function(){
+  selFeats=[];
+  document.querySelectorAll('.feat-chip').forEach(function(c){
+    c.classList.remove('on');
+    c.querySelector('.chip-chk').innerHTML='';
+  });
+  updFeatHint();
+});
+
+g('goCompareBtn').addEventListener('click',function(){
+  if(selFeats.length===0){toast('Please select at least one feature to compare.');return;}
+  var sec=g('cmpSec');sec.style.display='block';
+  if(cmp.length===1){g('oneInfo').style.display='block';g('multiCmp').style.display='none';}
+  else{g('oneInfo').style.display='none';g('multiCmp').style.display='block';drawTable();drawCharts();drawRatings();}
+  sec.scrollIntoView({behavior:'smooth'});
+});
+
+/* TABLE */
+function drawTable(){
+  var prods=cmp;
+  var minP=Math.min.apply(null,prods.map(function(p){return p.price;}));
+  var activeKeys=KEYS.filter(function(k){return selFeats.indexOf(k)>-1;});
+  var h='<thead><tr><th>Feature</th>';
+  prods.forEach(function(p){h+='<th>'+p.icon+' '+p.name+'<br><small style="color:var(--muted);font-weight:400">'+p.model+'</small></th>';});
+  h+='</tr></thead><tbody>';
+  activeKeys.forEach(function(k){
+    var vals=prods.map(function(p){return String(p[k]!=null?p[k]:'N/A');});
+    var same=vals.every(function(v){return v===vals[0];});
+    h+='<tr><td><span style="margin-right:6px">'+FEAT_ICONS[k]+'</span>'+LBLS[k]+'</td>';
+    prods.forEach(function(p){
+      var v=p[k]!=null?p[k]:'N/A', ex='', cls=(!same&&hlOn)?' class="diff"':'';
+      if(k==='price'){v='&#8377;'+p.price.toLocaleString('en-IN');if(p.price===minP)ex=' <span class="l-badge">&#128154; Lowest</span>';}
+      if(k==='rating'){
+        var rv=revs[p.id]||[];
+        if(rv.length){
+          var avg=rv.reduce(function(s,r){return s+r.stars;},0)/rv.length;
+          var topA=Math.max.apply(null,prods.map(function(pp){var rr=revs[pp.id]||[];return rr.length?rr.reduce(function(s,r){return s+r.stars;},0)/rr.length:0;}));
+          v='<span class="stars">'+mkStars(avg)+'</span> '+avg.toFixed(1)+' <small style="color:var(--muted)">('+rv.length+')</small>';
+          if(avg>=topA&&topA>0)ex=' <span class="b-badge">&#127942; Best</span>';
+        }else{v='<span style="color:var(--muted);font-size:.82rem">No ratings yet</span>';}
+      }
+      h+='<td'+cls+'>'+v+ex+'</td>';
+    });
+    h+='</tr>';
+  });
+  h+='</tbody>';
+  g('tblWrap').innerHTML='<table>'+h+'</table>';
+}
+
+g('hlRow').addEventListener('click',function(){
+  hlOn=!hlOn;g('hlTog').classList.toggle('on',hlOn);if(cmp.length>1)drawTable();
+});
+
+g('sortSel').addEventListener('change',function(){
+  var v=this.value;
+  if(v==='pa')cmp.sort(function(a,b){return a.price-b.price;});
+  if(v==='pd')cmp.sort(function(a,b){return b.price-a.price;});
+  if(v==='rt')cmp.sort(function(a,b){
+    var ra=revs[a.id]||[],rb=revs[b.id]||[];
+    var aa=ra.length?ra.reduce(function(s,r){return s+r.stars;},0)/ra.length:0;
+    var ba=rb.length?rb.reduce(function(s,r){return s+r.stars;},0)/rb.length:0;
+    return ba-aa;
+  });
+  if(cmp.length>1){drawTable();drawCharts();drawRatings();}
+});
+
+/* CHARTS */
+function drawCharts(){
+  var prods=cmp, labs=prods.map(function(p){return p.name;});
+  // Price chart - only if 'price' feature is selected
+  var priceCard=document.querySelector('#priceChart').closest('.chart-card');
+  killC('priceChart');
+  if(selFeats.indexOf('price')>-1){
+    priceCard.style.display='block';
+    CI.priceChart=new Chart(g('priceChart'),{
+      type:'bar',
+      data:{labels:labs,datasets:[{label:'Price (Rs)',data:prods.map(function(p){return p.price;}),backgroundColor:CC,borderColor:CB,borderWidth:2,borderRadius:6}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:cOpts().plugins,scales:cOpts().scales}
+    });
+  } else {
+    priceCard.style.display='none';
+  }
+  // Rating chart - only if 'rating' feature is selected
+  var ratingCard=document.querySelector('#ratingChart').closest('.chart-card');
+  killC('ratingChart');
+  if(selFeats.indexOf('rating')>-1){
+    ratingCard.style.display='block';
+    var avgs=prods.map(function(p){var rv=revs[p.id]||[];return rv.length?parseFloat((rv.reduce(function(s,r){return s+r.stars;},0)/rv.length).toFixed(2)):0;});
+    CI.ratingChart=new Chart(g('ratingChart'),{
+      type:'bar',
+      data:{labels:labs,datasets:[{label:'Avg Rating',data:avgs,backgroundColor:CC,borderColor:CB,borderWidth:2,borderRadius:6}]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:Object.assign({},cOpts().plugins,{tooltip:{callbacks:{label:function(c){return c.raw===0?'No ratings yet':'Rating: '+c.raw+'/5';}}}}),
+        scales:Object.assign({},cOpts().scales,{y:Object.assign({},cOpts().scales.y,{min:0,max:5})})}
+    });
+  } else {
+    ratingCard.style.display='none';
+  }
+}
+
+/* RATINGS */
+function drawRatings(){
+  var grid=g('ratGrid');grid.innerHTML='';
+  cmp.forEach(function(p){
+    var rv=revs[p.id]||[],cnt=rv.length;
+    var avg=cnt?(rv.reduce(function(s,r){return s+r.stars;},0)/cnt).toFixed(1):null;
+    var rhtml=cnt?rv.slice().reverse().slice(0,5).map(function(r){
+      return'<div class="rev-item"><div class="rev-stars">'+mkStars(r.stars)+'</div><div class="rev-text">'+r.text+' &mdash; <em>'+(r.user||'You')+'</em></div></div>';
+    }).join(''):'<div style="color:var(--muted);font-size:.82rem;text-align:center;padding:12px 0;border-top:1px solid var(--border)">No ratings yet &mdash; be the first!</div>';
+    var sc=avg!==null
+      ?'<div class="avg-sc">'+avg+'</div><div class="avg-lb">&#11088; Average from '+cnt+' review'+(cnt>1?'s':'')+'</div><div class="stars">'+mkStars(parseFloat(avg))+'</div>'
+      :'<div class="avg-sc" style="color:var(--muted);font-size:1.4rem">&mdash;</div><div class="avg-lb">No ratings yet</div>';
+    var card=document.createElement('div');
+    card.className='rat-card';
+    var alreadyReviewed = userReviewFor(p.id) !== null;
+    var btnLabel = alreadyReviewed ? '&#10003; You have rated this product' : '+ Add Your Review';
+    var btnCls = alreadyReviewed ? 'add-rev rated-done' : 'add-rev';
+    var btnDisabled = alreadyReviewed ? ' disabled' : '';
+    card.innerHTML='<div class="rat-brand">'+p.icon+' '+p.name+' <small style="color:var(--muted);font-weight:400">'+p.model+'</small></div>'+sc+'<div class="rev-list">'+rhtml+'</div><button class="'+btnCls+'"'+btnDisabled+'>'+btnLabel+'</button>';
+    if(!alreadyReviewed){card.querySelector('.add-rev').addEventListener('click',function(){openRev(p.id);});}
+    grid.appendChild(card);
+  });
+}
+
+/* REVIEW MODAL */
+function userReviewFor(pid){
+  // returns existing review object for current user, or null
+  var userName = me ? me.name : 'Guest';
+  var rv = revs[pid] || [];
+  for(var i=0;i<rv.length;i++){ if(rv[i].user===userName) return rv[i]; }
+  return null;
+}
+
+function openRev(pid){
+  var existing = userReviewFor(pid);
+  if(existing){
+    toast('You have already submitted a rating for this product.');
+    return;
+  }
+  rTarget=pid; rStars=0;
+  var p=cmp.find(function(x){return x.id===pid;});
+  g('revBrand').textContent=p.name+' '+p.model;
+  document.querySelectorAll('.star-btn').forEach(function(s){s.classList.remove('lit');});
+  g('revText').value='';
+  g('revSubmit').textContent='Submit Review';
+  g('revModal').classList.add('open');
+}
+g('revCancel').addEventListener('click',function(){g('revModal').classList.remove('open');});
+document.querySelectorAll('.star-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    rStars=parseInt(btn.dataset.v,10);
+    document.querySelectorAll('.star-btn').forEach(function(s){s.classList.toggle('lit',parseInt(s.dataset.v,10)<=rStars);});
+  });
+});
+g('revSubmit').addEventListener('click',function(){
+  if(!rStars){toast('Please select a star rating first');return;}
+  var userName = me ? me.name : 'Guest';
+  if(!revs[rTarget])revs[rTarget]=[];
+  var alreadyExists = revs[rTarget].some(function(r){return r.user===userName;});
+  if(alreadyExists){
+    toast('You have already submitted a rating for this product.');
+    g('revModal').classList.remove('open');
+    return;
+  }
+  var txt=g('revText').value.trim()||'Good product.';
+  revs[rTarget].push({stars:rStars,text:txt,user:userName});
+  g('revModal').classList.remove('open');
+  drawRatings();drawCharts();drawTable();
+  toast('Review submitted! Thank you');
+});
+
+/* DOWNLOAD CSV */
+g('dlBtn').addEventListener('click',function(){
+  var p=cmp;
+  var csv='Attribute,'+p.map(function(x){return'"'+x.name+' '+x.model+'"';}).join(',')+'\n';
+  KEYS.forEach(function(k){
+    var row=p.map(function(x){
+      var v=x[k]!=null?x[k]:'N/A';
+      if(k==='price')v='Rs.'+x.price.toLocaleString('en-IN');
+      if(k==='rating'){var rv=revs[x.id]||[];v=rv.length?(rv.reduce(function(s,r){return s+r.stars;},0)/rv.length).toFixed(1)+'/5':'No ratings';}
+      return'"'+String(v).replace(/"/g,'""')+'"';
+    });
+    csv+='"'+LBLS[k]+'",'+row.join(',')+'\n';
+  });
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;a.download='ZenCompare_'+cat+'.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('CSV downloaded!');
+});
+
+g('shareBtn').addEventListener('click',function(){
+  var ids=cmp.map(function(p){return p.id;}).join(',');
+  var link=window.location.href.split('?')[0]+'?cat='+cat+'&ids='+ids;
+  navigator.clipboard.writeText(link).then(function(){toast('Share link copied!');}).catch(function(){toast('Link: '+link);});
+});
+
+g('printBtn').addEventListener('click',function(){window.print();});
+g('resetBtn').addEventListener('click',resetAll);
+
+function resetAll(){
+  cat=null;sel=[];cmp=[];selFeats=KEYS.slice();
+  g('cmpSec').style.display='none';
+  g('brandSec').style.display='none';
+  g('featSec').style.display='none';
+  g('cmpBar').style.display='none';
+  document.querySelectorAll('.cat-card').forEach(function(c){c.classList.remove('on');});
+  Object.keys(CI).forEach(function(k){try{CI[k].destroy();}catch(e){}delete CI[k];});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+})();
+</script>
+</body>
+</html>
